@@ -1,0 +1,344 @@
+{
+  "entities": {
+    "Channel": {
+      "title": "Channel",
+      "description": "Broadcast channel metadata and subscriber counter for Janiru tech academy.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Display name of the broadcast channel.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "description": {
+          "type": "string",
+          "description": "Channel bio and purpose summary.",
+          "minLength": 0,
+          "maxLength": 300
+        },
+        "baseFollowers": {
+          "type": "integer",
+          "description": "Initial subscriber baseline displayed alongside verified followers."
+        },
+        "followerCount": {
+          "type": "integer",
+          "description": "Verified active follower count maintained atomically."
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Whether the channel metadata is publicly visible."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when channel record was initialized."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest channel update."
+        }
+      },
+      "required": [
+        "name",
+        "description",
+        "baseFollowers",
+        "followerCount",
+        "isPublic",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Follower": {
+      "title": "Follower",
+      "description": "Tracks an authenticated subscriber following a channel without storing PII.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the follower.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when follow began."
+        }
+      },
+      "required": ["userId", "createdAt"]
+    },
+    "ChannelMessage": {
+      "title": "ChannelMessage",
+      "description": "A published or scheduled video alert broadcast post in the channel.",
+      "type": "object",
+      "properties": {
+        "authorId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the admin who created the broadcast.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "text": {
+          "type": "string",
+          "description": "Broadcast message body (supports Sinhala, English, and URLs).",
+          "minLength": 0,
+          "maxLength": 4000
+        },
+        "imageData": {
+          "type": "string",
+          "description": "Optional compressed JPEG data URL or HTTPS image URL, empty string if omitted.",
+          "minLength": 0,
+          "maxLength": 700000
+        },
+        "published": {
+          "type": "boolean",
+          "description": "True when live for all subscribers; false while scheduled in admin queue."
+        },
+        "publishAt": {
+          "type": "number",
+          "description": "Epoch milliseconds for scheduled or published display timestamp."
+        },
+        "likesCount": {
+          "type": "integer",
+          "description": "Count of thumbs-up reactions."
+        },
+        "heartsCount": {
+          "type": "integer",
+          "description": "Count of heart reactions."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated."
+        }
+      },
+      "required": [
+        "authorId",
+        "text",
+        "imageData",
+        "published",
+        "publishAt",
+        "likesCount",
+        "heartsCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MessageReaction": {
+      "title": "MessageReaction",
+      "description": "Per-user reaction record keyed deterministically as {userId}_{type}.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the reacting user.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["likes", "hearts"],
+          "description": "Reaction emoji category."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when reaction was added."
+        }
+      },
+      "required": ["userId", "type", "createdAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Explicitly authorized channel administrator record.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "description": "Admin Google account email.",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "description": "Role assigned to the administrator."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin entry was created."
+        }
+      },
+      "required": ["email", "role", "createdAt"]
+    },
+    "AuthorizedAdmin": {
+      "title": "AuthorizedAdmin",
+      "description": "Email-keyed co-admin authorization record allowing multi-admin Google sync.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "description": "Lowercase Gmail address of the authorized admin.",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "addedBy": {
+          "type": "string",
+          "description": "Firebase Auth UID of the admin who added this co-admin.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "description": "Assigned role."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when co-admin was authorized."
+        }
+      },
+      "required": ["email", "addedBy", "role", "createdAt"]
+    },
+    "AdminChatMessage": {
+      "title": "AdminChatMessage",
+      "description": "Private team chat message synced across admin sessions and URLs.",
+      "type": "object",
+      "properties": {
+        "authorUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the admin who sent the message.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorEmail": {
+          "type": "string",
+          "description": "Verified Gmail address of the admin sender.",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "senderName": {
+          "type": "string",
+          "description": "Display name shown on the admin chat bubble.",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "text": {
+          "type": "string",
+          "description": "Message text body.",
+          "minLength": 0,
+          "maxLength": 1000
+        },
+        "imageData": {
+          "type": "string",
+          "description": "Optional compressed image data URL or HTTPS image URL.",
+          "minLength": 0,
+          "maxLength": 700000
+        },
+        "videoUrl": {
+          "type": "string",
+          "description": "Optional video endpoint URL.",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "audioUrl": {
+          "type": "string",
+          "description": "Optional audio endpoint or bounded inline audio data URL.",
+          "minLength": 0,
+          "maxLength": 700000
+        },
+        "audioDurationSec": {
+          "type": "integer",
+          "description": "Duration in seconds for voice clips (0..120)."
+        },
+        "published": {
+          "type": "boolean",
+          "description": "True when delivered; false while scheduled."
+        },
+        "publishAt": {
+          "type": "number",
+          "description": "Epoch milliseconds when message should appear."
+        },
+        "pinned": {
+          "type": "boolean",
+          "description": "Whether the message is pinned in Admin Chat."
+        },
+        "pinnedAt": {
+          "type": "number",
+          "description": "Epoch milliseconds when pinned, or 0 if unpinned."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated."
+        }
+      },
+      "required": [
+        "authorUid",
+        "authorEmail",
+        "senderName",
+        "text",
+        "imageData",
+        "videoUrl",
+        "audioUrl",
+        "audioDurationSec",
+        "published",
+        "publishAt",
+        "pinned",
+        "pinnedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/channels/{channelId}": {
+      "schema": { "$ref": "#/entities/Channel" },
+      "description": "Public channel configuration and atomic follower counter."
+    },
+    "/channels/{channelId}/followers/{userId}": {
+      "schema": { "$ref": "#/entities/Follower" },
+      "description": "Subscriber follow state documents synchronized with channel followerCount."
+    },
+    "/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChannelMessage" },
+      "description": "Channel video alert broadcasts (published public, scheduled admin-only)."
+    },
+    "/messages/{messageId}/reactions/{reactionId}": {
+      "schema": { "$ref": "#/entities/MessageReaction" },
+      "description": "Atomic per-user reactions synchronized with message likesCount and heartsCount."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Admin access registry isolated from public reads."
+    },
+    "/authorizedAdmins/{emailKey}": {
+      "schema": { "$ref": "#/entities/AuthorizedAdmin" },
+      "description": "Co-admin Gmail allowlist for multi-admin real-time cloud sync."
+    },
+    "/adminChats/{chatId}": {
+      "schema": { "$ref": "#/entities/AdminChatMessage" },
+      "description": "Private Admin Team Chat messages synchronized across devices and URLs."
+    }
+  }
+}
+

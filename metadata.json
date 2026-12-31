@@ -1,0 +1,6 @@
+{
+  "name": "Janiru tech academy - Video Alerts",
+  "description": "Official broadcast channel for Janiru tech academy video alerts, scheduled premieres, and tech updates.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
